@@ -7,8 +7,9 @@ public class Droid {
     int level;
     double xp;
     boolean dead;
+    double defhp = 100 , defdamage = 15;
 
-    public Droid(String name, int maxhp, int damage) {
+    public Droid(String name, double maxhp, double damage) {
         this.maxhp = maxhp;
         this.hp = maxhp;
         this.name = name;
@@ -18,12 +19,20 @@ public class Droid {
         this.dead = false;
     }
 
+    public Droid() {}
+
     public double getHp() {
         return hp;
     }
 
-    public void setHp(int hp) {
+    public void setHp(double hp) {
         this.hp = hp;
+        if(hp>maxhp){
+            hp=maxhp;
+        }
+    }
+    public double getDefHp() {
+        return defhp;
     }
 
     public String getName() {
@@ -37,6 +46,8 @@ public class Droid {
     public double getDamage() {
         return damage;
     }
+
+    public double getDefDamage() {return defdamage;}
 
     public void setDamage(int damage) {
         this.damage = damage;
@@ -52,14 +63,69 @@ public class Droid {
 
     @Override
     public String toString() {
-        return "Droid{" +
-                ", name='" + name + '\'' +
-                ", maxhp=" + maxhp +
-                ", hp=" + hp +
-                ", damage=" + damage +
-                ", level=" + level +
-                "xp=" + xp +
-                '}';
+        String healthBar = createHealthBar();
+        String xpBar = createXpBar();
+        
+        return String.format("""
+                ╔════════════════════════════════════════
+                ║ 🤖 ДРОЇД: %s
+                ║ ⚡ Рівень: %d
+                ║ ❤️  HP: %s [%.1f/%.1f]
+                ║ 💫 XP: %s [%.1f/%.1f]
+                ║ ⚔️  Урон: %.1f
+                ╚════════════════════════════════════════
+                """,
+                name,
+                level,
+                healthBar, hp, maxhp,
+                xpBar, xp, level * 100.0,
+                damage
+        );
+    }
+    
+    protected String createHealthBar() {
+        int barLength = 20;
+        double percentage = (hp / maxhp) * 100;
+        int filled = (int) ((hp / maxhp) * barLength);
+        
+        String emoji;
+        if (percentage > 66) {
+            emoji = "💚";
+        } else if (percentage > 33) {
+            emoji = "💛";
+        } else {
+            emoji = "❤️";
+        }
+        
+        StringBuilder bar = new StringBuilder();
+        bar.append(emoji).append("[");
+        for (int i = 0; i < barLength; i++) {
+            if (i < filled) {
+                bar.append("█");
+            } else {
+                bar.append("░");
+            }
+        }
+        bar.append("]");
+        return bar.toString();
+    }
+    
+    protected String createXpBar() {
+        int barLength = 20;
+        double maxXp = level * 100.0;
+        int filled = (int) ((xp / maxXp) * barLength);
+        
+        StringBuilder bar = new StringBuilder();
+        bar.append("✨[");
+        for (int i = 0; i < barLength; i++) {
+            if (i < filled) {
+                bar.append("█");
+            } else {
+                bar.append("░");
+            }
+        }
+        bar.append("]");
+        return bar.toString();
     }
 
     public void destroyDroid() {
